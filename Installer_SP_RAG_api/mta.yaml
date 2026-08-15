@@ -1,0 +1,46 @@
+_schema-version: "3.1"
+ID: sharepoint-rag-api
+description: SharePoint RAG API — fetches, vectorizes, and rebuilds SharePoint documents on SAP BTP.
+version: 1.0.0
+
+modules:
+  - name: sharepoint-rag-api
+    type: python
+    path: .
+    build-parameters:
+      builder: custom
+      commands:
+        - pip install --upgrade pip
+        - pip install -r requirements.txt
+      supported-platforms: []
+    parameters:
+      memory: 4G
+      disk-quota: 6G
+      instances: 1
+      buildpack: python_buildpack
+      command: python api.py
+      health-check-type: http
+      health-check-http-endpoint: /health
+      # Cold start can be slow due to model download on first boot.
+      timeout: 180
+    properties:
+      TENANT_ID:     ~{sharepoint-credentials/TENANT_ID}
+      CLIENT_ID:     ~{sharepoint-credentials/CLIENT_ID}
+      CLIENT_SECRET: ~{sharepoint-credentials/CLIENT_SECRET}
+      HOSTNAME:      ~{sharepoint-credentials/HOSTNAME}
+      SITE_PATH:     ~{sharepoint-credentials/SITE_PATH}
+      DOWNLOAD_PATH: /tmp/downloads
+    requires:
+      - name: sharepoint-credentials
+
+resources:
+  - name: sharepoint-credentials
+    type: org.cloudfoundry.user-provided-service
+    parameters:
+      service-name: sharepoint-credentials
+      config:
+        TENANT_ID:     ""
+        CLIENT_ID:     ""
+        CLIENT_SECRET: ""
+        HOSTNAME:      "z0y8z.sharepoint.com"
+        SITE_PATH:     "/sites/BTP-CatalystPlatform"

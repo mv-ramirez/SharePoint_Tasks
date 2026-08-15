@@ -1,0 +1,21 @@
+---
+applications:
+  - name: sharepoint-rag-api
+    memory: 4G
+    disk_quota: 6G
+    instances: 1
+    buildpacks:
+      - python_buildpack
+    command: python api.py
+    health-check-type: http
+    health-check-http-endpoint: /health
+    # BTP CF gives 60s by default; the model download on cold start can exceed that.
+    timeout: 180
+    env:
+      TENANT_ID:     ((tenant_id))
+      CLIENT_ID:     ((client_id))
+      CLIENT_SECRET: ((client_secret))
+      HOSTNAME:      ((hostname))
+      SITE_PATH:     ((site_path))
+      # /tmp is writable on BTP CF; files are lost on restart/redeploy.
+      DOWNLOAD_PATH: /tmp/downloads
